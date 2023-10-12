@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import fnetYaml from "@fnet/yaml";
 
-export default ({
+export default async ({
     name,
     dir = [process.cwd()],
     rel = ['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/'],
@@ -19,15 +19,16 @@ export default ({
                 throw new Error("Each element in the name array should be a string");
             }
         });
-        return name.map(singleName => processSingleName(singleName, dir, rel, transferEnv, optional));
+        // Use Promise.all to wait for all asynchronous operations to complete
+        return await Promise.all(name.map(singleName => processSingleName(singleName, dir, rel, transferEnv, optional)));
     } else if (typeof name === 'string') {
-        return processSingleName(name, dir, rel, transferEnv, optional);
+        return await processSingleName(name, dir, rel, transferEnv, optional);
     } else {
         throw new Error("'name' should be either a string or an array of strings");
     }
 };
 
-const processSingleName = (name, dir, rel, transferEnv, optional) => {
+async function processSingleName(name, dir, rel, transferEnv, optional){
     // Prepare 'dirs' based on provided 'dir' or default.
     const dirs = Array.isArray(dir) ? dir : [dir];
 
@@ -49,7 +50,7 @@ const processSingleName = (name, dir, rel, transferEnv, optional) => {
                 if (fs.existsSync(filePath)) {
                     // If the file exists, read and parse it.
                     const data = fs.readFileSync(filePath, "utf8");
-                    const { parsed } = fnetYaml({ content: data });
+                    const { parsed } = await fnetYaml({ content: data });
 
                     // If 'transferEnv' is true and there's an 'env' section, transfer values to process.env.
                     if (transferEnv && parsed.env && typeof parsed.env === "object") {
