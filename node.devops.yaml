@@ -4,16 +4,16 @@ targets:
     params:
       bin: fnet-load-fnet-config
       name: "@flownet/lib-load-fnet-config"
-      version: 0.2.2
+      version: 0.2.3
   - name: npm
     enabled: true
     params:
       bin: fnet-config
       name: "@fnet/config"
-      version: 0.2.2
+      version: 0.2.3
   - name: gcs
     enabled: true
     params:
       bin: fnet-config
       name: "@fnet/config"
-      version: 0.2.2
+      version: 0.2.3

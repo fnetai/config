@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import YAML from "yaml";
+import fnetYaml from "@fnet/yaml";
 
 export default ({
     name,
@@ -49,7 +49,7 @@ const processSingleName = (name, dir, rel, transferEnv, optional) => {
                 if (fs.existsSync(filePath)) {
                     // If the file exists, read and parse it.
                     const data = fs.readFileSync(filePath, "utf8");
-                    const parsed = YAML.parse(data);
+                    const { parsed } = fnetYaml({ content: data });
 
                     // If 'transferEnv' is true and there's an 'env' section, transfer values to process.env.
                     if (transferEnv && parsed.env && typeof parsed.env === "object") {

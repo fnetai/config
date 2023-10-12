@@ -1,8 +1,8 @@
 name: lib-load-fnet-config
-features:
-  app: false
-  rollup:
-    iife: false
+
+s::features.rollup.iife: false
+s::features.app: false
+
 inputs:
   - name: name
     type: string
