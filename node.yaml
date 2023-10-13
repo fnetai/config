@@ -1,4 +1,5 @@
 name: lib-load-fnet-config
+npm::name: "@fnet/config"
 
 s::features.rollup.iife: false
 s::features.app: false
@@ -10,18 +11,21 @@ inputs:
     describe: |
       The name (prefix) of the desired .fnet(.yaml) file
     alias: n
+
   - name: dir
     type: string
     required: false
     describe: |
       Directories to search in
     alias: d
+
   - name: rel
     type: string
     required: false
     describe: |
       Relative paths to fine-tune the search
     alias: r
+
   - name: transferEnv
     type: boolean
     required: false
@@ -29,6 +33,7 @@ inputs:
     describe: |
       Transfer the environment variables from the .fnet(.yaml) file to the current process
     alias: t
+    
   - name: optional
     type: boolean
     required: false

@@ -1,24 +1,35 @@
-# lib-load-fnet-config JavaScript Library
+# Overview of `@fnet/config` Project
 
-This JavaScript library, **lib-load-fnet-config**, is primarily used for locating and loading configuration data. The intended users are developers or system administrators to facilitate a more streamlined method of configuration file handling in their applications.
+The **`@fnet/config`** project is primarily built for managing configuration files using JavaScript. It searches for, reads, and parses `.fnet` or `.fnet.yaml` configuration files in a flexible and user-friendly way.
 
-## Main Purpose
-The main function of this library takes an object as an argument, which can include several properties used to specify how to find and load the configuration file. The script checks for either a '.fnet' or '.fnet.yaml' file in a set of specified directories and relative paths, or alternatively defaults to the user's home directory or process's working directory if no specific paths are input. 
+## Methods and Functions
 
-The library's significant feature is its ability to process multiple configuration files in a batch if provided with an array of names, expediting the configuration process for more extensive software systems.
+The main function is `index()`. This function accepts parameters such as `name`, `dir`, `rel`, `transferEnv`, and `optional` which provide unparalleled control over how the configuration files are processed. 
 
-- The **`name`** property is used to specify the name or names of the configuration file(s). It's mandatory to ensure the correct file is located and processed.
-- The **`dir`** and **`rel`** properties are used to specify directories and relative paths from which to locate the file(s). 
-- The **`transferEnv`** property transfers values to process.env if an 'env' section exists within the configuration file.
-- The **`optional`** property determines if an error is thrown when a file can't be located.
+## Key Functionality
 
-## Significance
-The key point of significance for users of lib-load-fnet-config is the **autonomy and flexibility it provides**. This feature is particularly helpful:
+### Name and Batch Processing
 
-1. For *dynamic software systems* with numerous changing environment variables to consider.
-2. For *systems with various configuration files* spread across different directories.
+The `name` parameter can be a string specifying a single configuration name, or an array of such strings allowing for **batch processing**. 
 
-This functionality allows better organization and manageability of configuration files for software systems, automating an otherwise manual process and thereby significantly reducing the potential for error and inefficiency.
+### Control Over Directory and File Searching
 
-### Error Handling
-This library provides comprehensive error handling, enhancing its user-friendly aspect by checking argument types and throwing relevant errors to alert the user when incorrect input is provided. This feature considerably reduces debugging time. It contributes to the transparent, predictable functioning of the library, improving the **development experience** and the **performance and reliability** of the larger software system.
+The `dir` and `rel` arguments give users absolute control over the directories where the project searches for configuration files. It also allows specifying relative paths (`rel`) from the directories (`dir`).
+
+### Flexible File Extensions
+
+The project is designed to look for files with either `.fnet` or `.fnet.yaml` extensions.
+
+### Environment Variables Transfer
+
+If the `transferEnv` flag is set to true, the script transfers key-value pairs from the 'env' section of the config files directly into `process.env`, allowing users to easily set and manage **environment variables**.
+
+### File Requirement Flexibility
+
+The `optional` flag controls whether the function throws an error when it fails to find the specified configuration file; if `optional` is set to true, no error will be thrown.
+
+## Output
+
+On successful execution, `index()` returns an object containing the absolute path to the located configuration file and the parsed contents of the file.
+
+From an end-user's point of view, **`@fnet/config`** is a highly efficient and flexible way to manage application configurations and environment variables in Node.js applications, while providing features like batch processing, flexibility in directory paths, and optional error throwing that ultimately enhance the user experience.
