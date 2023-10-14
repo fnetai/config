@@ -1,6 +1,8 @@
 name: lib-load-fnet-config
 npm::name: "@fnet/config"
 
+s::repo.url: https://gitlab.com/fnetai/config.git
+
 s::features.rollup.iife: false
 s::features.app: false
 

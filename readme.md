@@ -1,4 +1,4 @@
-# Overview of `@fnet/config` Project
+# @fnet/config
 
 The **`@fnet/config`** project is primarily built for managing configuration files using JavaScript. It searches for, reads, and parses `.fnet` or `.fnet.yaml` configuration files in a flexible and user-friendly way.
 
