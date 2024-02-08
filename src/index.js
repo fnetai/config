@@ -15,41 +15,45 @@ import parseYaml from "@fnet/yaml";
  * @returns {Promise<Object|Object[]>} The file path and parsed data, or an array of such objects if 'name' is an array.
  */
 export default async ({
-    name,
-    dir = process.cwd(),
-    rel = ['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/'],
-    transferEnv = true,
-    optional = false,
+  name,
+  dir = process.cwd(),
+  rel = ['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/'],
+  transferEnv = true,
+  optional = false,
 }) => {
-    if (!name) throw new Error("name is required");
+  if (!name) throw new Error("name is required");
 
-    return Array.isArray(name)
-        ? await Promise.all(name.map(singleName => processConfig(singleName, dir, rel, transferEnv, optional)))
-        : await processConfig(name, dir, rel, transferEnv, optional);
+  return Array.isArray(name)
+    ? await Promise.all(name.map(singleName => processConfig(singleName, dir, rel, transferEnv, optional)))
+    : await processConfig(name, dir, rel, transferEnv, optional);
 };
 
 async function processConfig(name, dir, rel, transferEnv, optional) {
-    const dirs = [].concat(dir, process.env.HOME || process.env.USERPROFILE);
-    const rels = [].concat(rel);
-    const extensions = ['.fnet', '.fnet.yaml','.fnet.yml'];
-    
-    for (const currentDir of dirs) {
-        for (const currentRel of rels) {
-            for (const extension of extensions) {
-                const filePath = path.resolve(currentDir, currentRel, `${name}${extension}`);
-                if (fs.existsSync(filePath)) {
-                    const data = fs.readFileSync(filePath, "utf8");
-                    const { parsed } = await parseYaml({ content: data });
-                    if (transferEnv && parsed.env && typeof parsed.env === "object") {
-                        Object.assign(process.env, parsed.env);
-                    }
-                    return { file: filePath, data: parsed };
-                }
-            }
-        }
-    }
+  const dirs = [].concat(dir, process.env.HOME || process.env.USERPROFILE);
+  const rels = [].concat(rel);
+  const extensions = ['.fnet', '.fnet.yaml', '.fnet.yml'];
 
-    if (!optional) {
-        throw new Error(`Unable to find '${name}' in any of the following directories: ${dirs.join(", ")}`);
+  for (const currentDir of dirs) {
+    for (const currentRel of rels) {
+      for (const extension of extensions) {
+        const filePath = path.resolve(currentDir, currentRel, `${name}${extension}`);
+        if (fs.existsSync(filePath)) {
+          const data = fs.readFileSync(filePath, "utf8");
+          const { parsed } = await parseYaml({ content: data });
+          if (transferEnv && parsed.env && typeof parsed.env === "object") {
+            Object.assign(process.env, parsed.env);
+          }
+          return {
+            file: filePath,
+            data: parsed,
+            config: parsed
+          };
+        }
+      }
     }
+  }
+
+  if (!optional) {
+    throw new Error(`Unable to find '${name}' in any of the following directories: ${dirs.join(", ")}`);
+  }
 };
