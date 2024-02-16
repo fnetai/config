@@ -3,6 +3,7 @@ npm::name: "@fnet/config"
 
 s::repo.url: https://gitlab.com/fnetai/config.git
 
+s::features.cli.extend: false
 s::features.rollup.iife: false
 s::features.app: false
 

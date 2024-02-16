@@ -20,7 +20,8 @@ export default async ({
   rel = ['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/'],
   transferEnv = true,
   optional = false,
-}) => {
+} = {}) => {
+
   name = name || '';
   return Array.isArray(name)
     ? await Promise.all(name.map(singleName => processConfig(singleName, dir, rel, transferEnv, optional)))
