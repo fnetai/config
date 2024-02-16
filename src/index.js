@@ -21,15 +21,13 @@ export default async ({
   transferEnv = true,
   optional = false,
 }) => {
+  name = name || '';
   return Array.isArray(name)
     ? await Promise.all(name.map(singleName => processConfig(singleName, dir, rel, transferEnv, optional)))
     : await processConfig(name, dir, rel, transferEnv, optional);
 };
 
 async function processConfig(name, dir, rel, transferEnv, optional) {
-
-  name = (name || '').trim(); // support just extension files also
-
   const dirs = [].concat(dir, process.env.HOME || process.env.USERPROFILE);
   const rels = [].concat(rel);
   const extensions = ['.fnet', '.fnet.yaml', '.fnet.yml'];
