@@ -38,15 +38,17 @@ async function processConfig(name, dir, rel, transferEnv, optional) {
       for (const extension of extensions) {
         const filePath = path.resolve(currentDir, currentRel, `${name}${extension}`);
         if (fs.existsSync(filePath)) {
-          const data = fs.readFileSync(filePath, "utf8");
-          const { parsed } = await parseYaml({ content: data });
+          const { raw, parsed } = await parseYaml({ file: filePath });
           if (transferEnv && parsed.env && typeof parsed.env === "object") {
             Object.assign(process.env, parsed.env);
           }
+          
+          // TODO: remove duplicate!!!
           return {
             file: filePath,
             data: parsed,
-            config: parsed
+            config: parsed,
+            raw: raw
           };
         }
       }
