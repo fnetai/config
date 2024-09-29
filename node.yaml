@@ -38,3 +38,11 @@ inputs:
     default: false
     describe: Throw if the file is not found
     alias: o
+
+  - name: tags
+    type: array
+    description: |
+      An array of tags used for filtering YAML content. Only content marked with tags present in this array will be processed. 
+      If a tag is not found in the array, the corresponding YAML content will be excluded from the final output.
+    alias:
+      - tag
