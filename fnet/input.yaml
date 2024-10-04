@@ -1,0 +1,42 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+type: object
+properties:
+  name:
+    description: The name of the configuration or an array of names
+    type:
+      - string
+      - array
+    items:
+      type: string
+  dir:
+    description: The directories to search within
+    type:
+      - string
+      - array
+    items:
+      type: string
+    default: "{process.cwd()}"
+  rel:
+    description: Relative paths to consider within directories, will be normalized
+    type: array
+    items:
+      type: string
+    default:
+      - "./.fnet/"
+      - "../.fnet/"
+      - "../../.fnet/"
+      - "../../../.fnet/"
+  transferEnv:
+    description: Whether to transfer 'env' values from the configuration to process.env
+    type: boolean
+    default: true
+  optional:
+    description: Whether the presence of the file is optional
+    type: boolean
+    default: false
+  tags:
+    description: An array of tags used for filtering YAML content
+    type: array
+    items:
+      type: string
+default: {}
