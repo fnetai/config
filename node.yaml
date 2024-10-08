@@ -1,48 +1,14 @@
 name: lib-load-fnet-config
+
 npm::name: "@fnet/config"
+npm::author: "Gultekin Boyraz <gultekinboyraz@gmail.com>"
 
 s::repo.url: https://gitlab.com/fnetai/config.git
 
-s::features.cli.extend: false
-s::features.rollup.iife: false
-s::features.app: false
+input: g::file://fnet/input.yaml
 
-inputs:
-  - name: name
-    type: string
-    describe: |
-      The name (prefix) of the desired .fnet(.yaml) file
-    alias: n
-
-  - name: dir
-    type: string
-    describe: |
-      Directories to search in
-    alias: d
-
-  - name: rel
-    type: string
-    describe: |
-      Relative paths to fine-tune the search
-    alias: r
-
-  - name: transferEnv
-    type: boolean
-    default: true
-    describe: |
-      Transfer the environment variables from the .fnet(.yaml) file to the current process
-    alias: t
-    
-  - name: optional
-    type: boolean
-    default: false
-    describe: Throw if the file is not found
-    alias: o
-
-  - name: tags
-    type: array
-    description: |
-      An array of tags used for filtering YAML content. Only content marked with tags present in this array will be processed. 
-      If a tag is not found in the array, the corresponding YAML content will be excluded from the final output.
-    alias:
-      - tag
+features:
+  dts: true
+  app: false
+  iife: false
+  s::cli.extend: false

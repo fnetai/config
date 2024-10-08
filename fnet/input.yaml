@@ -2,41 +2,45 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 type: object
 properties:
   name:
-    description: The name of the configuration or an array of names
-    type:
-      - string
-      - array
+    type: ["string", "array"]
     items:
       type: string
+    description: "The name of the configuration or an array of names."
+    alias: n
   dir:
-    description: The directories to search within
-    type:
-      - string
-      - array
+    type: ["string", "array"]
     items:
       type: string
-    default: "{process.cwd()}"
+    description: "The directories to search within."
+    alias: d
   rel:
-    description: Relative paths to consider within directories, will be normalized
     type: array
     items:
       type: string
+    description: "Relative paths to consider within directories, will be normalized."
     default:
       - "./.fnet/"
       - "../.fnet/"
       - "../../.fnet/"
       - "../../../.fnet/"
+    alias: r
   transferEnv:
-    description: Whether to transfer 'env' values from the configuration to process.env
     type: boolean
+    description: "Whether to transfer 'env' values from the configuration to process.env."
     default: true
+    alias: t
   optional:
-    description: Whether the presence of the file is optional
     type: boolean
+    description: "Whether the presence of the file is optional."
     default: false
+    alias: o
   tags:
-    description: An array of tags used for filtering YAML content
     type: array
     items:
-      type: string
-default: {}
+      type: boolean
+    description: "An array of tags used for filtering YAML content."
+    default: []
+    alias:
+      - tag
+required:
+  - name

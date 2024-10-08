@@ -1,22 +1,19 @@
 # @fnet/config
 
-## Introduction
-
-The `@fnet/config` project is a utility designed to simplify the management of configuration files for applications. It helps users locate and parse configuration files written in YAML format, offering flexibility in sourcing these files from multiple directories and paths. This utility is useful when you need to manage configurations consistently across different environments and systems.
+This project is designed to help users locate and parse configuration files, specifically those related to `.fnet`, within specified directories. It provides a simple and automated way to manage configuration files in different environments, making it easier for users to set or transfer environment variables within applications.
 
 ## How It Works
 
-`@fnet/config` works by searching for configuration files based on a specified name and within particular directories. It supports handling multiple configuration files at once. The project considers various relative paths and compatible file extensions to locate these configuration files. Once found, it parses the files, extracting and optionally transferring environment variables defined within them to the current process.
+The tool works by searching for configuration files based on a given name in designated directories and relative paths. It supports parsing of both single and multiple configuration names and integrates seamlessly with your environment by transferring any specified environment variables from the configuration file to `process.env`.
 
 ## Key Features
 
-- **Batch Processing**: Ability to handle multiple configuration file names in one go.
-- **Search Flexibility**: Searches across multiple specified directories and relative paths.
-- **YAML Parsing**: Parses YAML files to extract configuration data efficiently.
-- **Environment Variable Transfer**: Optionally transfers environment data from configurations to the current process environment.
-- **Tag Filtering**: Supports filtering YAML content based on user-defined tags.
-- **Optional File Handling**: Capability to specify the optional presence of configuration files.
+- **Batch Processing**: The ability to handle multiple configuration files in one operation if an array of names is provided.
+- **Path Normalization**: Ensures compatibility of file paths across different operating systems.
+- **Environment Variable Management**: Transfers specified environment variables from the configuration files to process environment seamlessly.
+- **Tag Filtering**: Allows processing of configuration content based on specified tags, which helps in filtering relevant information.
+- **Optional Configuration**: Users can specify if the presence of a configuration file is optional to prevent interruptions.
 
 ## Conclusion
 
-`@fnet/config` is a straightforward utility for managing configuration files, focusing on ease of use and flexibility in where and how configurations are sourced. This can be particularly useful for developers and system administrators who need to manage complex configurations across diverse environments.
+@fnet/config is a practical tool for managing and parsing configuration files within specified search parameters. It offers convenience in environment management with minimal setup, ensuring your application's configuration needs are met efficiently without unnecessary complexity.
