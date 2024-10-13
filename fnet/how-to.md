@@ -2,124 +2,98 @@
 
 ## Overview
 
-The `@fnet/config` library is designed to simplify the process of locating and parsing configuration files in various directory structures. It is particularly useful for applications that require a flexible configuration management system. The library primarily deals with YAML configuration files, enabling developers to easily integrate and manage application settings across different environments. Key functionalities include searching for configuration files across specified directories, supporting environment variable transfers, and filtering content based on tags.
+The `@fnet/config` library simplifies the process of loading and managing configuration files in your applications. It is particularly useful for environments where configurations need to be dynamic and flexible. The library allows developers to effortlessly locate configuration files across specified directories and optionally transfer configuration-defined environment variables to `process.env`.
 
 ## Installation
 
-To install `@fnet/config`, you can use either npm or yarn:
+To use `@fnet/config` in your project, you can install it via npm or yarn with the following commands:
 
+Using npm:
 ```bash
-# Using npm
 npm install @fnet/config
+```
 
-# Using yarn
+Using yarn:
+```bash
 yarn add @fnet/config
 ```
 
 ## Usage
 
-`@fnet/config` is versatile and can handle both single and batch processing of configuration files. Here is a step-by-step guide on how to use its primary exported function.
-
-### Example: Load a Single Configuration
+The library provides a default asynchronous function designed to locate and process configuration files, handling various extensions such as `.fnet`, `.fnet.yaml`, and `.fnet.yml`. Below is a step-by-step guide on how to use the library.
 
 ```javascript
 import loadConfig from '@fnet/config';
 
-(async () => {
+async function loadMyConfig() {
   try {
     const config = await loadConfig({
-      name: 'appConfig'
+      name: 'myConfig', // Name of the config file without extension
+      dir: ['path/to/config', 'another/path'], // Directories to search
+      rel: ['./.fnet/'], // Relative paths within directories
+      transferEnv: true, // Transfer env variables to process.env
+      optional: false, // Throws error if the file is not found
+      tags: ['production'] // Filter by specific tags in the YAML file
     });
-    console.log(config.data);
+
+    console.log('Loaded configuration:', config);
   } catch (error) {
     console.error('Error loading configuration:', error);
   }
-})();
-```
+}
 
-### Example: Load Multiple Configurations
-
-```javascript
-import loadConfig from '@fnet/config';
-
-(async () => {
-  try {
-    const configs = await loadConfig({
-      name: ['appConfig', 'dbConfig']
-    });
-    configs.forEach(config => console.log(config.data));
-  } catch (error) {
-    console.error('Error loading configurations:', error);
-  }
-})();
+loadMyConfig();
 ```
 
 ## Examples
 
-### Loading with Environment Variable Transfer
+Below are examples demonstrating typical usage scenarios for `@fnet/config`.
 
-By default, the library transfers any `env` content from the configuration into `process.env`. This feature can be disabled if necessary.
+### Example 1: Loading a Single Configuration File
 
 ```javascript
 import loadConfig from '@fnet/config';
 
-(async () => {
-  try {
-    const config = await loadConfig({
-      name: 'envConfig',
-      transferEnv: true
-    });
-    console.log(process.env);
-  } catch (error) {
-    console.error('Error loading env configuration:', error);
-  }
-})();
+async function loadSingleConfig() {
+  const config = await loadConfig({ name: 'app-config' });
+  console.log(config.data); // Outputs the parsed configuration data
+}
 ```
 
-### Optional Configuration Files
-
-You can specify configurations as optional. If an optional file is not found, no error will be thrown, which is useful for configurations that vary per environment.
+### Example 2: Loading Multiple Configuration Files
 
 ```javascript
 import loadConfig from '@fnet/config';
 
-(async () => {
-  try {
-    const config = await loadConfig({
-      name: 'optionalConfig',
-      optional: true
-    });
-    if (config) {
-      console.log(config.data);
-    } else {
-      console.log('Optional configuration not found.');
-    }
-  } catch (error) {
-    console.error('Error loading configuration:', error);
-  }
-})();
+async function loadMultipleConfigs() {
+  const configs = await loadConfig({
+    name: ['db-config', 'api-config'], // Multiple config names
+    dir: process.cwd() // Current working directory
+  });
+  
+  configs.forEach(config => console.log(config.file, config.data));
+}
 ```
 
-### Using Tags for YAML Content Filtering
-
-The library supports filtering YAML content by tags, allowing you to process only specific sections of your configuration.
+### Example 3: Handling Optional Configurations
 
 ```javascript
 import loadConfig from '@fnet/config';
 
-(async () => {
+async function loadOptionalConfig() {
   try {
     const config = await loadConfig({
-      name: 'taggedConfig',
-      tags: ['development']
+      name: 'optional-config',
+      optional: true // No error if file is not found
     });
-    console.log(config.data);
-  } catch (error) {
-    console.error('Error loading tagged configuration:', error);
+    
+    console.log('Optional configuration loaded:', config);
+  } catch (e) {
+    console.log('Config file is optional, proceeding without:', e.message);
   }
-})();
+}
 ```
 
 ## Acknowledgement
 
-The library leverages the `@fnet/yaml` library to handle YAML file parsing, providing reliable and efficient data processing.
+While the `@fnet/config` library does not require explicit acknowledgment of external libraries for basic usage, it leverages `@fnet/yaml` for parsing YAML files, ensuring efficient and reliable handling of configuration files.

@@ -1,6 +1,6 @@
-name: lib-load-fnet-config
+name: config
 
-npm::name: "@fnet/config"
+ai::name: "@fnet/config"
 npm::author: "Gultekin Boyraz <gultekinboyraz@gmail.com>"
 
 s::repo.url: https://gitlab.com/fnetai/config.git
@@ -9,6 +9,6 @@ input: g::file://fnet/input.yaml
 
 features:
   dts: true
-  app: false
   iife: false
-  s::cli.extend: false
+  app: false
+  t::prod::cli: false

@@ -2,45 +2,41 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 type: object
 properties:
   name:
-    type: ["string", "array"]
-    items:
-      type: string
+    oneOf:
+      - type: string
+      - type: array
+        items:
+          type: string
     description: "The name of the configuration or an array of names."
-    alias: n
   dir:
-    type: ["string", "array"]
-    items:
-      type: string
+    oneOf:
+      - type: string
+      - type: array
+        items:
+          type: string
+    default: "<current working directory>"
     description: "The directories to search within."
-    alias: d
   rel:
     type: array
     items:
       type: string
+    default: ["./.fnet/", "../.fnet/", "../../.fnet/", "../../../.fnet/"]
     description: "Relative paths to consider within directories, will be normalized."
-    default:
-      - "./.fnet/"
-      - "../.fnet/"
-      - "../../.fnet/"
-      - "../../../.fnet/"
-    alias: r
   transferEnv:
     type: boolean
-    description: "Whether to transfer 'env' values from the configuration to process.env."
     default: true
-    alias: t
+    description: "Whether to transfer 'env' values from the configuration to process.env."
   optional:
     type: boolean
-    description: "Whether the presence of the file is optional."
     default: false
-    alias: o
+    description: "Whether the presence of the file is optional."
   tags:
     type: array
     items:
-      type: boolean
-    description: "An array of tags used for filtering YAML content."
+      type: string
     default: []
-    alias:
-      - tag
+    description: "An array of tags used for filtering YAML content."
 required:
   - name
+additionalProperties: false
+description: "Schema for the default exported function argument, handling configuration file processing."

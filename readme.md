@@ -1,19 +1,20 @@
 # @fnet/config
 
-This project is designed to help users locate and parse configuration files, specifically those related to `.fnet`, within specified directories. It provides a simple and automated way to manage configuration files in different environments, making it easier for users to set or transfer environment variables within applications.
+The `@fnet/config` module is a utility designed to simplify the process of managing and accessing configuration files for applications. By focusing on ease of use and flexibility, it helps users retrieve configuration settings from YAML files located in designated directories. It caters to both single and batch processing of configuration files and allows users to work with custom environmental variables seamlessly.
 
 ## How It Works
 
-The tool works by searching for configuration files based on a given name in designated directories and relative paths. It supports parsing of both single and multiple configuration names and integrates seamlessly with your environment by transferring any specified environment variables from the configuration file to `process.env`.
+The module scans specified directories to locate YAML configuration files that match the provided name(s). Users can specify a default directory, relative paths, or even use the current working directory. Once a configuration is found, the module parses it and optionally updates the system's environmental variables based on the file's content.
 
 ## Key Features
 
-- **Batch Processing**: The ability to handle multiple configuration files in one operation if an array of names is provided.
-- **Path Normalization**: Ensures compatibility of file paths across different operating systems.
-- **Environment Variable Management**: Transfers specified environment variables from the configuration files to process environment seamlessly.
-- **Tag Filtering**: Allows processing of configuration content based on specified tags, which helps in filtering relevant information.
-- **Optional Configuration**: Users can specify if the presence of a configuration file is optional to prevent interruptions.
+- **Directory Searching**: Automatically searches in a sequence of specified directories and relative paths for configuration files.
+- **YAML Parsing**: Processes YAML files and extracts their data for easy access.
+- **Environmental Variable Integration**: Optionally injects configuration settings into the system’s environment variables.
+- **Batch Processing**: Supports handling multiple configuration files at once by accepting arrays of names.
+- **Tag Filtering**: Allows selective processing of YAML content based on specified tags.
+- **Optional File Presence**: Users can specify whether the absence of a configuration file should trigger an error.
 
 ## Conclusion
 
-@fnet/config is a practical tool for managing and parsing configuration files within specified search parameters. It offers convenience in environment management with minimal setup, ensuring your application's configuration needs are met efficiently without unnecessary complexity.
+The `@fnet/config` module provides a straightforward way to manage configuration files, making it easier for users to organize and access application settings. With its uncomplicated setup and useful features, it offers a practical solution for managing application configurations without unnecessary complexity.
