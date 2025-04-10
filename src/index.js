@@ -3,6 +3,14 @@ import path from "node:path";
 import parseYaml from "@fnet/yaml";
 
 /**
+ * @typedef {Object} ConfigResult
+ * @property {string} file - Absolute path to the found configuration file
+ * @property {Object} data - Parsed configuration data
+ * @property {Object} config - Alias for data (deprecated)
+ * @property {string} raw - Raw YAML content
+ */
+
+/**
  * Loads and processes configuration files from specified directories.
  * Searches for files with extensions: .fnet, .fnet.yaml, or .fnet.yml
  * in the given directories and their relative subdirectories.
@@ -14,11 +22,7 @@ import parseYaml from "@fnet/yaml";
  * @param {boolean} [args.transferEnv=true] - If true, copies properties from config's env object to process.env
  * @param {boolean} [args.optional=false] - If true, returns null instead of throwing when file isn't found
  * @param {string[]} [args.tags=[]] - Tags to filter YAML content
- * @returns {Promise<Object|Object[]>} Returns object (or array of objects) containing:
- *   - file: {string} Absolute path to the found configuration file
- *   - data: {Object} Parsed configuration data
- *   - config: {Object} Alias for data (deprecated)
- *   - raw: {string} Raw YAML content
+ * @returns {Promise<ConfigResult|ConfigResult[]>} Configuration result object or array of results
  * @throws {Error} If file not found and optional=false
  * @example
  * // Load single config
