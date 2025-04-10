@@ -3,18 +3,32 @@ import path from "node:path";
 import parseYaml from "@fnet/yaml";
 
 /**
- * Processes the input 'name' by searching for a related configuration file in specified directories.
- * It supports batch processing if 'name' is an array.
- * The function normalizes the paths to ensure compatibility across different operating systems, including Windows.
+ * Loads and processes configuration files from specified directories.
+ * Searches for files with extensions: .fnet, .fnet.yaml, or .fnet.yml
+ * in the given directories and their relative subdirectories.
  * 
- * @param {Object} args - The arguments object.
- * @param {string|string[]} args.name - The name of the configuration or an array of names.
- * @param {string|string[]} [args.dir=process.cwd()] - The directories to search within.
- * @param {string[]} [args.rel=['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/']] - Relative paths to consider within directories, will be normalized.
- * @param {boolean} [args.transferEnv=true] - Whether to transfer 'env' values from the configuration to process.env.
- * @param {boolean} [args.optional=false] - Whether the presence of the file is optional.
- * @param {boolean} [args.tags=[]] - An array of tags used for filtering YAML content. Only content marked with tags present in this array will be processed. 
- * @returns {Promise<Object|Object[]>} The file path and parsed data, or an array of such objects if 'name' is an array.
+ * @param {Object} args - The configuration options
+ * @param {string|string[]} args.name - The name of the configuration file(s) without extension
+ * @param {string|string[]} [args.dir=process.cwd()] - Directory or array of directories to search in
+ * @param {string[]} [args.rel=['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/']] - Relative paths to check within each directory
+ * @param {boolean} [args.transferEnv=true] - If true, copies properties from config's env object to process.env
+ * @param {boolean} [args.optional=false] - If true, returns null instead of throwing when file isn't found
+ * @param {string[]} [args.tags=[]] - Tags to filter YAML content
+ * @returns {Promise<Object|Object[]>} Returns object (or array of objects) containing:
+ *   - file: {string} Absolute path to the found configuration file
+ *   - data: {Object} Parsed configuration data
+ *   - config: {Object} Alias for data (deprecated)
+ *   - raw: {string} Raw YAML content
+ * @throws {Error} If file not found and optional=false
+ * @example
+ * // Load single config
+ * const config = await loadConfig({ name: 'app-config' });
+ * 
+ * // Load multiple configs
+ * const configs = await loadConfig({ 
+ *   name: ['db-config', 'api-config'],
+ *   dir: ['./config', '/etc/myapp']
+ * });
  */
 export default async ({
   name,
