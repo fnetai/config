@@ -14,8 +14,7 @@ properties:
       - type: array
         items:
           type: string
-    default: "<current working directory>"
-    description: "The directories to search within."
+    description: "The directories to search within. If not specified, uses process.cwd()"
   rel:
     type: array
     items:
@@ -29,7 +28,7 @@ properties:
   optional:
     type: boolean
     default: false
-    description: "Whether the presence of the file is optional."
+    description: "Whether the presence of the file is optional. If false, throws an error when file isn't found."
   tags:
     type: array
     items:
@@ -39,4 +38,4 @@ properties:
 required:
   - name
 additionalProperties: false
-description: "Schema for the default exported function argument, handling configuration file processing."
+description: "Schema for the configuration file loader input options."

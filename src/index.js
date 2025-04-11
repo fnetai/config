@@ -3,7 +3,17 @@ import path from "node:path";
 import parseYaml from "@fnet/yaml";
 
 /**
- * @typedef {Object} ConfigResult
+ * @typedef {Object} Input
+ * @property {string|string[]} name - The name of the configuration file(s) without extension
+ * @property {string|string[]} [dir=process.cwd()] - Directory or array of directories to search in
+ * @property {string[]} [rel=['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/']] - Relative paths to check within each directory
+ * @property {boolean} [transferEnv=true] - If true, copies properties from config's env object to process.env
+ * @property {boolean} [optional=false] - If true, returns null instead of throwing when file isn't found
+ * @property {string[]} [tags=[]] - Tags to filter YAML content
+ */
+
+/**
+ * @typedef {Object} Output
  * @property {string} file - Absolute path to the found configuration file
  * @property {Object} data - Parsed configuration data
  * @property {Object} config - Alias for data (deprecated)
@@ -11,28 +21,10 @@ import parseYaml from "@fnet/yaml";
  */
 
 /**
- * Loads and processes configuration files from specified directories.
- * Searches for files with extensions: .fnet, .fnet.yaml, or .fnet.yml
- * in the given directories and their relative subdirectories.
- * 
- * @param {Object} args - The configuration options
- * @param {string|string[]} args.name - The name of the configuration file(s) without extension
- * @param {string|string[]} [args.dir=process.cwd()] - Directory or array of directories to search in
- * @param {string[]} [args.rel=['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/']] - Relative paths to check within each directory
- * @param {boolean} [args.transferEnv=true] - If true, copies properties from config's env object to process.env
- * @param {boolean} [args.optional=false] - If true, returns null instead of throwing when file isn't found
- * @param {string[]} [args.tags=[]] - Tags to filter YAML content
- * @returns {Promise<ConfigResult|ConfigResult[]>} Configuration result object or array of results
+ * Loads and processes configuration files
+ * @param {Input} args - Configuration options
+ * @returns {Promise<Output|Output[]>} Configuration result object or array of results
  * @throws {Error} If file not found and optional=false
- * @example
- * // Load single config
- * const config = await loadConfig({ name: 'app-config' });
- * 
- * // Load multiple configs
- * const configs = await loadConfig({ 
- *   name: ['db-config', 'api-config'],
- *   dir: ['./config', '/etc/myapp']
- * });
  */
 export default async ({
   name,

@@ -1,0 +1,23 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+type: object
+properties:
+  file:
+    type: string
+    description: "Absolute path to the found configuration file"
+  data:
+    type: object
+    description: "Parsed configuration data"
+  config:
+    type: object
+    description: "Alias for data (deprecated)"
+    deprecated: true
+  raw:
+    type: string
+    description: "Raw YAML content"
+required:
+  - file
+  - data
+  - config
+  - raw
+additionalProperties: false
+description: "Schema for the configuration file loader output format"

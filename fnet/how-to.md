@@ -8,12 +8,10 @@ The `@fnet/config` library simplifies the process of loading and managing config
 
 To use `@fnet/config` in your project, you can install it via npm or yarn with the following commands:
 
-Using npm:
 ```bash
 npm install @fnet/config
 ```
 
-Using yarn:
 ```bash
 yarn add @fnet/config
 ```
@@ -28,15 +26,17 @@ import loadConfig from '@fnet/config';
 async function loadMyConfig() {
   try {
     const config = await loadConfig({
-      name: 'myConfig', // Name of the config file without extension
+      name: 'myConfig',                    // Name of the config file without extension
       dir: ['path/to/config', 'another/path'], // Directories to search
-      rel: ['./.fnet/'], // Relative paths within directories
-      transferEnv: true, // Transfer env variables to process.env
-      optional: false, // Throws error if the file is not found
-      tags: ['production'] // Filter by specific tags in the YAML file
+      rel: ['./.fnet/'],                   // Relative paths within directories
+      transferEnv: true,                   // Transfer env variables to process.env
+      optional: false,                     // Throws error if file not found
+      tags: ['production']                 // Filter by specific tags in YAML
     });
 
-    console.log('Loaded configuration:', config);
+    console.log('Configuration file:', config.file);
+    console.log('Parsed data:', config.data);
+    console.log('Raw content:', config.raw);
   } catch (error) {
     console.error('Error loading configuration:', error);
   }
@@ -56,7 +56,8 @@ import loadConfig from '@fnet/config';
 
 async function loadSingleConfig() {
   const config = await loadConfig({ name: 'app-config' });
-  console.log(config.data); // Outputs the parsed configuration data
+  console.log(config.file);  // Absolute path to the found file
+  console.log(config.data);  // Parsed configuration data
 }
 ```
 
@@ -67,11 +68,14 @@ import loadConfig from '@fnet/config';
 
 async function loadMultipleConfigs() {
   const configs = await loadConfig({
-    name: ['db-config', 'api-config'], // Multiple config names
-    dir: process.cwd() // Current working directory
+    name: ['db-config', 'api-config'],
+    dir: process.cwd()
   });
   
-  configs.forEach(config => console.log(config.file, config.data));
+  configs.forEach(config => {
+    console.log('File:', config.file);
+    console.log('Data:', config.data);
+  });
 }
 ```
 
@@ -84,16 +88,35 @@ async function loadOptionalConfig() {
   try {
     const config = await loadConfig({
       name: 'optional-config',
-      optional: true // No error if file is not found
+      optional: true  // Returns null if file not found
     });
     
-    console.log('Optional configuration loaded:', config);
+    if (config) {
+      console.log('Configuration loaded:', config.data);
+    } else {
+      console.log('Configuration file not found');
+    }
   } catch (e) {
-    console.log('Config file is optional, proceeding without:', e.message);
+    console.log('Unexpected error:', e.message);
   }
 }
 ```
 
+## Configuration File Search
+
+The library searches for configuration files in the following order:
+1. In specified directories (or `process.cwd()` if not specified)
+2. Through specified relative paths (defaults to `./.fnet/`, `../.fnet/`, `../../.fnet/`, `../../../.fnet/`)
+3. With supported extensions: `.fnet`, `.fnet.yaml`, `.fnet.yml`
+
+## Return Value Structure
+
+The function returns an object (or array of objects) with the following properties:
+- `file`: Absolute path to the found configuration file
+- `data`: Parsed configuration data
+- `config`: Alias for data (deprecated)
+- `raw`: Raw YAML content
+
 ## Acknowledgement
 
-While the `@fnet/config` library does not require explicit acknowledgment of external libraries for basic usage, it leverages `@fnet/yaml` for parsing YAML files, ensuring efficient and reliable handling of configuration files.
+The `@fnet/config` library uses `@fnet/yaml` for parsing YAML files, ensuring efficient and reliable handling of configuration files.
