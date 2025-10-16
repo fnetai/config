@@ -1,14 +1,13 @@
 name: config
 
 ai::name: "@fnet/config"
-npm::author: "Gultekin Boyraz <gultekinboyraz@gmail.com>"
 
 s::repo.url: https://gitlab.com/fnetai/config.git
 
 input: g::file://fnet/input.yaml
 
 features:
+  s::runtime.type: bun
   dts: true
-  iife: false
   app: false
-  t::prod::cli: false
+  cli: false

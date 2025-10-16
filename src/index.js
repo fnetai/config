@@ -5,6 +5,7 @@ import parseYaml from "@fnet/yaml";
 /**
  * @typedef {Object} Input
  * @property {string|string[]} name - The name of the configuration file(s) without extension
+ * @property {string} [file] - Direct file path (ignores name, dir, rel, and extension search)
  * @property {string|string[]} [dir=process.cwd()] - Directory or array of directories to search in
  * @property {string[]} [rel=['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/']] - Relative paths to check within each directory
  * @property {boolean} [transferEnv=true] - If true, copies properties from config's env object to process.env
@@ -28,17 +29,47 @@ import parseYaml from "@fnet/yaml";
  */
 export default async ({
   name,
+  file,
   dir = process.cwd(),
   rel = ['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/'],
   transferEnv = true,
   optional = false,
   tags = []
 } = {}) => {
+  // If file parameter is provided, use it directly
+  if (file) {
+    return await processDirectFile(file, transferEnv, optional, tags);
+  }
+
   name = name || '';
   return Array.isArray(name)
     ? await Promise.all(name.map(singleName => processConfig(singleName, dir, rel, transferEnv, optional, tags)))
     : await processConfig(name, dir, rel, transferEnv, optional, tags);
 };
+
+async function processDirectFile(filePath, transferEnv, optional, tags) {
+  const resolvedPath = path.resolve(filePath);
+
+  if (!fs.existsSync(resolvedPath)) {
+    if (!optional) {
+      throw new Error(`Configuration file not found: ${resolvedPath}`);
+    }
+    return null;
+  }
+
+  const { raw, parsed } = await parseYaml({ file: resolvedPath, tags });
+  if (transferEnv && parsed.env && typeof parsed.env === "object") {
+    Object.assign(process.env, parsed.env);
+  }
+
+  // TODO: remove duplicate!!!
+  return {
+    file: resolvedPath,
+    data: parsed,
+    config: parsed,
+    raw: raw
+  };
+}
 
 async function processConfig(name, dir, rel, transferEnv, optional, tags) {
   const dirs = [].concat(dir, process.env.HOME || process.env.USERPROFILE).map(d => path.normalize(d));
