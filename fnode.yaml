@@ -7,7 +7,7 @@ s::repo.url: https://gitlab.com/fnetai/config.git
 input: g::file://fnet/input.yaml
 
 features:
-  s::runtime.type: bun
+  # s::runtime.type: bun
   dts: true
   app: false
   cli: false
