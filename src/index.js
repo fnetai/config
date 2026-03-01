@@ -74,7 +74,7 @@ async function processDirectFile(filePath, transferEnv, optional, tags) {
 async function processConfig(name, dir, rel, transferEnv, optional, tags) {
   const dirs = [].concat(dir, process.env.HOME || process.env.USERPROFILE).map(d => path.normalize(d));
   const rels = [].concat(rel).map(r => path.normalize(r));
-  const extensions = ['.fnet', '.fnet.yaml', '.fnet.yml'];
+  const extensions = ['.fnet', '.fnet.yaml', '.fnet.yml', '.yaml', '.yml'];
 
   for (const currentDir of dirs) {
     for (const currentRel of rels) {
