@@ -8,6 +8,6 @@ input: g::file://fnet/input.yaml
 
 features:
   # s::runtime.type: bun
-  dts: true
+  dts: false
   app: false
   cli: false
