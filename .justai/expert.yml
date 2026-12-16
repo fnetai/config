@@ -1,0 +1,16 @@
+# What this repo tells the Flownet expert about itself.
+#
+# Everything under .justai/ is synced by fnetai/expert-sync into the `flownet` dataset (the
+# action's default, so no `dataset:` line). .justai/expert/reference/config.md is the
+# reference: what the node is for, how it searches for configuration files, its input and
+# output contract, where the Flownet CLI and flows compose it, and how to build and test it.
+#
+# Sources synced with it:
+#
+#   src/     the node (index.js)
+#   fnet/    its input/output schemas and how-to
+sources:
+  - dir: src
+    patterns: ["*"]
+  - dir: fnet
+    patterns: ["input.yaml", "output.yaml", "how-to.md"]
