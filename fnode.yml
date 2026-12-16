@@ -2,7 +2,7 @@ name: config
 
 ai::name: "@fnet/config"
 
-s::repo.url: https://gitlab.com/fnetai/config.git
+s::repo.url: https://github.com/fnetai/config.git
 
 input: g::file://fnet/input.yaml
 
