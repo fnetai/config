@@ -19,8 +19,7 @@ properties:
     type: array
     items:
       type: string
-    default: ["./.fnet/", "../.fnet/", "../../.fnet/", "../../../.fnet/"]
-    description: "Relative paths to consider within directories, will be normalized."
+    description: "Relative paths to check inside each directory and inside the home directory, normalized. When not given, each directory and every folder above it up to the file system root is checked for .fnet/, then the home directory's .fnet/ (since 0.3.0; before, the default was ['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/'])."
   transferEnv:
     type: boolean
     default: true

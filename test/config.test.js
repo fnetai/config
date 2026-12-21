@@ -56,3 +56,99 @@ test('loads direct file path without transferEnv, supports batch names, and resp
   const results = await loadConfig({ name: ['a', 'b'], dir: batchDir, transferEnv: false });
   expect(results.map((r) => r.data.v)).toEqual([1, 2]);
 });
+
+// Since 0.3.0: without rel, every folder above dir is looked at, up to the root, then ~/.fnet/.
+function withHome(home, run) {
+  const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+  process.env.HOME = home;
+  delete process.env.USERPROFILE;
+  return Promise.resolve(run()).finally(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  });
+}
+
+test('climbs past three folders: a .fnet/ five levels up is found', async () => {
+  const top = path.join(ROOT, 'climb');
+  const deep = path.join(top, 'a', 'b', 'c', 'd', 'e');
+  fs.mkdirSync(deep, { recursive: true });
+  fs.mkdirSync(path.join(top, '.fnet'), { recursive: true });
+  fs.writeFileSync(path.join(top, '.fnet', 'far.fnet'), 'from: top\n');
+
+  const emptyHome = path.join(ROOT, 'home-empty');
+  fs.mkdirSync(emptyHome, { recursive: true });
+  await withHome(emptyHome, async () => {
+    const loaded = await loadConfig({ name: 'far', dir: deep, transferEnv: false });
+    expect(loaded.file).toBe(path.join(top, '.fnet', 'far.fnet'));
+  });
+});
+
+test('the nearest .fnet/ wins, and a folder above wins over ~/.fnet/', async () => {
+  const top = path.join(ROOT, 'near');
+  const project = path.join(top, 'x', 'y', 'z', 'project');
+  const workspace = path.join(project, '.workspace', 'bun');
+  fs.mkdirSync(workspace, { recursive: true });
+  fs.mkdirSync(path.join(top, '.fnet'), { recursive: true });
+  fs.writeFileSync(path.join(top, '.fnet', 'npm.fnet'), 'from: top\n');
+
+  const home = path.join(ROOT, 'home-near');
+  fs.mkdirSync(path.join(home, '.fnet'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.fnet', 'npm.fnet'), 'from: home\n');
+
+  await withHome(home, async () => {
+    // Four levels below top's .fnet/ and two more inside the workspace: found above, not at home.
+    expect((await loadConfig({ name: 'npm', dir: workspace, transferEnv: false })).data.from).toBe('top');
+
+    fs.mkdirSync(path.join(project, '.fnet'), { recursive: true });
+    fs.writeFileSync(path.join(project, '.fnet', 'npm.fnet'), 'from: project\n');
+    expect((await loadConfig({ name: 'npm', dir: workspace, transferEnv: false })).data.from).toBe('project');
+  });
+});
+
+test('falls back to ~/.fnet/ only, and lists the folders it looked in', async () => {
+  const lone = path.join(ROOT, 'lone', 'p');
+  fs.mkdirSync(lone, { recursive: true });
+  const home = path.join(ROOT, 'home-only');
+  fs.mkdirSync(path.join(home, '.fnet'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.fnet', 'only.yml'), 'from: home\n');
+
+  await withHome(home, async () => {
+    expect((await loadConfig({ name: 'only', dir: lone, transferEnv: false })).data.from).toBe('home');
+    let message = '';
+    try { await loadConfig({ name: 'nowhere-xyz', dir: lone }); } catch (e) { message = e.message; }
+    expect(message).toContain("Unable to find 'nowhere-xyz'");
+    expect(message).toContain(path.join(lone, '.fnet'));
+    expect(message).toContain(path.join(home, '.fnet'));
+  });
+});
+
+test('an explicit rel keeps the behaviour before 0.3.0', async () => {
+  const top = path.join(ROOT, 'rel');
+  const deep = path.join(top, 'a', 'b');
+  fs.mkdirSync(deep, { recursive: true });
+  fs.mkdirSync(path.join(top, '.fnet'), { recursive: true });
+  fs.writeFileSync(path.join(top, '.fnet', 'r.yml'), 'v: 1\n');
+
+  const home = path.join(ROOT, 'home-rel');
+  fs.mkdirSync(home, { recursive: true });
+  await withHome(home, async () => {
+    // Only ./.fnet/ inside dir and home: the .fnet/ two levels up is not looked at.
+    expect(await loadConfig({ name: 'r', dir: deep, rel: ['./.fnet/'], optional: true })).toBeUndefined();
+    expect((await loadConfig({ name: 'r', dir: deep, rel: ['../../.fnet/'], transferEnv: false })).data.v).toBe(1);
+  });
+});
+
+test('without HOME and USERPROFILE the operating system home is used', async () => {
+  const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+  delete process.env.HOME;
+  delete process.env.USERPROFILE;
+  try {
+    const result = await loadConfig({ name: 'nowhere-xyz', dir: path.join(ROOT), optional: true });
+    expect(result).toBeUndefined();
+  } finally {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v !== undefined) process.env[k] = v;
+    }
+  }
+});
