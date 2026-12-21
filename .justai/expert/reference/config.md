@@ -26,6 +26,7 @@ queries:
   - "Why does a deploy pick the .fnet key in my home folder instead of the one above my project?"
   - "What changed in @fnet/config 0.3.0?"
   - "Why is a .fnet folder in /tmp not read by @fnet/config?"
+  - "Is a .fnet folder on WSL /mnt/c read by @fnet/config?"
 
   # Noun/keyword phrases
   - "@fnet/config input output"
@@ -72,9 +73,12 @@ Without `rel` (the default since 0.3.0):
 2. Then `<home>/.fnet/` only. The home directory is `$HOME`, then `%USERPROFILE%`, then
    `os.homedir()`.
 
-3. A `.fnet/` is skipped (since 0.3.1) when others may write into the folder that holds it, or
-   into the `.fnet/` folder itself (POSIX `o+w`, as `/tmp`, `/private/tmp` and `/var/tmp`
-   are). Someone else could have put it there. Not checked on Windows.
+3. A `.fnet/` is skipped (since 0.3.2) when the folder that holds it is shared: others may
+   write into it and it has the sticky bit (POSIX mode `1002`), as `/tmp`, `/private/tmp` and
+   `/var/tmp` have. Someone else could have put it there. Not checked on Windows. A drive that
+   shows every folder as 0777 without the sticky bit (WSL `/mnt/c`, FAT) is read as usual.
+   When nothing is found, the error names such a skipped `.fnet/` if it exists:
+   `; not read, in a folder others may write into: /tmp/.fnet`.
 
 With `rel` set (the behaviour before 0.3.0, kept as it was, without the check in 3): each `rel` inside each directory
 in `dir`, then each `rel` inside the home directory.
@@ -100,10 +104,12 @@ start folder, not because they are above the home directory. Without `$HOME` and
 
 Climbing to the root also reaches shared folders such as `/tmp`. On a machine with several
 users, anyone may create `/tmp/.fnet/atom.fnet`, and a deploy from a project deep inside
-`/tmp` would read it and send the build to the address it names. So since 0.3.1 a `.fnet/` that
-others may write into, or that sits in such a folder, is not read. A shared folder that others
-may only read (for example `/opt/team/.fnet/`, owned by another user, mode 755) is still read.
-To read a file from such a place on purpose, give it as `file`.
+`/tmp` would read it and send the build to the address it names. So a `.fnet/` in a shared
+folder (others may write, sticky bit) is not read. 0.3.1 skipped every folder others may write
+into; on WSL `/mnt/c` and FAT drives every folder shows as 0777, so a user's own `.fnet/` was
+skipped with no word why. 0.3.2 skips only shared folders, and names a skipped `.fnet/` in the
+error. A folder others may only read (for example `/opt/team/.fnet/`, mode 755) is read. To
+read a file from a shared place on purpose, give it as `file`.
 
 ## Output
 
