@@ -1,6 +1,6 @@
 npm-publish:
   type: npm
   enabled: true
-  version: 0.2.33
+  version: 0.3.0
   params:
     name: "@fnet/config"
