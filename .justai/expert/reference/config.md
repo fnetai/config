@@ -22,11 +22,15 @@ queries:
   - "How do I load a config file by direct path with @fnet/config?"
   - "How do I load multiple configs at once with @fnet/config?"
   - "Where does the Flownet CLI use @fnet/config?"
+  - "How far up does @fnet/config look for a .fnet folder?"
+  - "Why does a deploy pick the .fnet key in my home folder instead of the one above my project?"
+  - "What changed in @fnet/config 0.3.0?"
 
   # Noun/keyword phrases
   - "@fnet/config input output"
   - "fnet config transferEnv optional tags"
   - "config: flow step"
+  - "@fnet/config climb to root"
 
   # Imperative/task forms
   - "Load a .fnet YAML configuration with tags in a Flownet node or flow"
@@ -48,20 +52,46 @@ one deterministic async call.
 |---|---|---|
 | `name` | `""` | Config name without extension, or an array of names for parallel batch loading. Ignored when `file` is set. |
 | `file` | none | Direct file path; resolved with `path.resolve` and read directly, skipping directory/extension search. |
-| `dir` | `process.cwd()` | Base directory or array of directories to search. `$HOME` (or `$USERPROFILE`) is always appended as a fallback directory. |
-| `rel` | `['./.fnet/', '../.fnet/', '../../.fnet/', '../../../.fnet/']` | Relative subdirectories checked inside each directory in `dir`. |
+| `dir` | `process.cwd()` | Base directory or array of directories to search. The home directory is always looked at last. |
+| `rel` | not set | Not set (since 0.3.0): each directory and every folder above it, up to the file system root, is checked for `.fnet/`, then `~/.fnet/`. Set: these relative subdirectories are checked inside each directory and inside the home directory, as before 0.3.0. |
 | `transferEnv` | `true` | When `true` and `parsed.env` is an object, merges `parsed.env` into `process.env` via `Object.assign`. |
 | `optional` | `false` | When `false`, throws if no matching file is found. When `true`, returns `null` (for `file`) or `undefined` (for `name` search). |
 | `tags` | `[]` | Tag list forwarded to `@fnet/yaml` (`t::<tag>::...` conditional keys). |
 
 ### Search order
 
-When `file` is not set, `@fnet/config` iterates in order:
-1. Each directory in `[].concat(dir, process.env.HOME || process.env.USERPROFILE)`
-2. Each relative path in `rel`
-3. Each extension in `['.yml', '.yaml', '.fnet.yml', '.fnet.yaml', '.fnet']`
+When `file` is not set, `@fnet/config` builds a list of `.fnet/` folders, nearest first, each
+once, and in each folder tries the extensions `['.yml', '.yaml', '.fnet.yml', '.fnet.yaml',
+'.fnet']`. The first existing file wins.
 
-The first existing file wins.
+Without `rel` (the default since 0.3.0):
+
+1. For each directory in `dir`: `<dir>/.fnet/`, `<dir>/../.fnet/`, and so on up to the file
+   system root.
+2. Then `<home>/.fnet/` only. The home directory is `$HOME`, then `%USERPROFILE%`, then
+   `os.homedir()`.
+
+With `rel` set (the behaviour before 0.3.0, kept as it was): each `rel` inside each directory
+in `dir`, then each `rel` inside the home directory.
+
+When nothing is found and `optional` is `false`, the error starts with
+`Unable to find '<name>'` and lists every `.fnet/` folder looked in.
+
+### Why it climbs to the root (0.3.0)
+
+Before 0.3.0 the default `rel` was `['./.fnet/', '../.fnet/', '../../.fnet/',
+'../../../.fnet/']`: the start folder and three above it, then the same four paths from the
+home directory. The Flownet CLI starts the search in the project's `.workspace/`, so a key kept
+in a folder that holds many projects was found only if it was at most three folders up. One
+folder deeper, for example a build folder inside `.workspace/`, and the search fell through to
+`~/.fnet/`, which may hold an older key, and a deploy was refused with no hint why.
+
+Since 0.3.0 the nearest `.fnet/` above the start folder wins, however deep the start folder is,
+and the home directory is looked at once, last. Every file 0.2.x found within three folders is
+still found, in the same order. What changes: a `.fnet/` four or more folders up is now found
+before `~/.fnet/`, and `/Users/.fnet/` or `/.fnet/` are looked at only when they are above the
+start folder, not because they are above the home directory. Without `$HOME` and
+`%USERPROFILE%`, 0.2.x threw; 0.3.0 uses `os.homedir()`.
 
 ## Output
 

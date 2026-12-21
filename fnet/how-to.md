@@ -28,7 +28,7 @@ async function loadMyConfig() {
     const config = await loadConfig({
       name: 'myConfig',                    // Name of the config file without extension
       dir: ['path/to/config', 'another/path'], // Directories to search
-      rel: ['./.fnet/'],                   // Relative paths within directories
+      rel: ['./.fnet/'],                   // Optional: only these paths (default: climb to the root)
       transferEnv: true,                   // Transfer env variables to process.env
       optional: false,                     // Throws error if file not found
       tags: ['production']                 // Filter by specific tags in YAML
@@ -104,10 +104,12 @@ async function loadOptionalConfig() {
 
 ## Configuration File Search
 
-The library searches for configuration files in the following order:
-1. In specified directories (or `process.cwd()` if not specified)
-2. Through specified relative paths (defaults to `./.fnet/`, `../.fnet/`, `../../.fnet/`, `../../../.fnet/`)
-3. With supported extensions: `.fnet`, `.fnet.yaml`, `.fnet.yml`
+The library searches for configuration files in the following order, nearest first:
+1. In each specified directory (or `process.cwd()` if not specified) and every folder above it, up to the file system root: `<folder>/.fnet/`
+2. Then the home directory's `.fnet/` (`$HOME`, then `%USERPROFILE%`, then `os.homedir()`)
+3. In each folder, with the extensions `.yml`, `.yaml`, `.fnet.yml`, `.fnet.yaml`, `.fnet`
+
+When `rel` is given, the search keeps the behaviour before 0.3.0: each relative path inside each directory and inside the home directory.
 
 ## Return Value Structure
 
