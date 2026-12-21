@@ -109,6 +109,8 @@ The library searches for configuration files in the following order, nearest fir
 2. Then the home directory's `.fnet/` (`$HOME`, then `%USERPROFILE%`, then `os.homedir()`)
 3. In each folder, with the extensions `.yml`, `.yaml`, `.fnet.yml`, `.fnet.yaml`, `.fnet`
 
+A `.fnet/` that others may write into, or that sits in a folder others may write into (as `/tmp`), is skipped (since 0.3.1; not on Windows). Give such a file as `file` to read it on purpose.
+
 When `rel` is given, the search keeps the behaviour before 0.3.0: each relative path inside each directory and inside the home directory.
 
 ## Return Value Structure

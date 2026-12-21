@@ -152,3 +152,42 @@ test('without HOME and USERPROFILE the operating system home is used', async () 
     }
   }
 });
+
+// Since 0.3.1: a .fnet/ in a folder others may write into (as /tmp) is not read.
+test('skips a .fnet/ that others may write into, or that sits in such a folder', async () => {
+  if (process.platform === 'win32') return;
+  const shared = path.join(ROOT, 'shared');
+  const deep = path.join(shared, 'u', 'v', 'w', 'x', 'project');
+  fs.mkdirSync(deep, { recursive: true });
+  fs.mkdirSync(path.join(shared, '.fnet'), { recursive: true });
+  fs.writeFileSync(path.join(shared, '.fnet', 'planted.yml'), 'from: shared\n');
+
+  const home = path.join(ROOT, 'home-shared');
+  fs.mkdirSync(home, { recursive: true });
+  await withHome(home, async () => {
+    expect((await loadConfig({ name: 'planted', dir: deep, transferEnv: false })).data.from).toBe('shared');
+
+    fs.chmodSync(shared, 0o1777); // like /tmp
+    try {
+      expect(await loadConfig({ name: 'planted', dir: deep, optional: true })).toBeUndefined();
+    } finally {
+      fs.chmodSync(shared, 0o755);
+    }
+
+    fs.chmodSync(path.join(shared, '.fnet'), 0o777);
+    try {
+      expect(await loadConfig({ name: 'planted', dir: deep, optional: true })).toBeUndefined();
+    } finally {
+      fs.chmodSync(path.join(shared, '.fnet'), 0o755);
+    }
+
+    // An explicit rel reads as before 0.3.0, without this check.
+    fs.chmodSync(shared, 0o1777);
+    try {
+      const rel = ['../../../../../.fnet/'];
+      expect((await loadConfig({ name: 'planted', dir: deep, rel, transferEnv: false })).data.from).toBe('shared');
+    } finally {
+      fs.chmodSync(shared, 0o755);
+    }
+  });
+});
