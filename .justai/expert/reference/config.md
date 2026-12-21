@@ -25,6 +25,7 @@ queries:
   - "How far up does @fnet/config look for a .fnet folder?"
   - "Why does a deploy pick the .fnet key in my home folder instead of the one above my project?"
   - "What changed in @fnet/config 0.3.0?"
+  - "Why is a .fnet folder in /tmp not read by @fnet/config?"
 
   # Noun/keyword phrases
   - "@fnet/config input output"
@@ -71,7 +72,11 @@ Without `rel` (the default since 0.3.0):
 2. Then `<home>/.fnet/` only. The home directory is `$HOME`, then `%USERPROFILE%`, then
    `os.homedir()`.
 
-With `rel` set (the behaviour before 0.3.0, kept as it was): each `rel` inside each directory
+3. A `.fnet/` is skipped (since 0.3.1) when others may write into the folder that holds it, or
+   into the `.fnet/` folder itself (POSIX `o+w`, as `/tmp`, `/private/tmp` and `/var/tmp`
+   are). Someone else could have put it there. Not checked on Windows.
+
+With `rel` set (the behaviour before 0.3.0, kept as it was, without the check in 3): each `rel` inside each directory
 in `dir`, then each `rel` inside the home directory.
 
 When nothing is found and `optional` is `false`, the error starts with
@@ -92,6 +97,13 @@ still found, in the same order. What changes: a `.fnet/` four or more folders up
 before `~/.fnet/`, and `/Users/.fnet/` or `/.fnet/` are looked at only when they are above the
 start folder, not because they are above the home directory. Without `$HOME` and
 `%USERPROFILE%`, 0.2.x threw; 0.3.0 uses `os.homedir()`.
+
+Climbing to the root also reaches shared folders such as `/tmp`. On a machine with several
+users, anyone may create `/tmp/.fnet/atom.fnet`, and a deploy from a project deep inside
+`/tmp` would read it and send the build to the address it names. So since 0.3.1 a `.fnet/` that
+others may write into, or that sits in such a folder, is not read. A shared folder that others
+may only read (for example `/opt/team/.fnet/`, owned by another user, mode 755) is still read.
+To read a file from such a place on purpose, give it as `file`.
 
 ## Output
 

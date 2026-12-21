@@ -79,6 +79,22 @@ function homeDir() {
   return process.env.HOME || process.env.USERPROFILE || os.homedir();
 }
 
+// Whether others may write into a folder (POSIX o+w; /tmp is). Never on Windows.
+function othersMayWrite(folder) {
+  if (process.platform === 'win32') return false;
+  try {
+    return (fs.statSync(folder).mode & 0o002) !== 0;
+  } catch {
+    return false;
+  }
+}
+
+// A .fnet/ in a folder that others may write into (or that others may write into itself) could
+// have been put there by someone else: it is not read. Only when climbing (no rel).
+function trusted(place) {
+  return !othersMayWrite(path.dirname(place)) && !othersMayWrite(place);
+}
+
 // The .fnet/ folders to look in, nearest first, each once.
 // Without rel: each directory and every folder above it up to the root, then ~/.fnet/.
 // With rel (as before 0.3.0): each rel inside each directory and inside the home directory.
@@ -98,6 +114,7 @@ function placesOf(dir, rel) {
       }
     }
     if (home) places.push(path.join(path.resolve(home), '.fnet'));
+    return [...new Set(places)].filter(trusted);
   } else {
     const rels = [].concat(rel).map(r => path.normalize(r));
     for (const currentDir of dirs) {
