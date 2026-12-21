@@ -79,20 +79,22 @@ function homeDir() {
   return process.env.HOME || process.env.USERPROFILE || os.homedir();
 }
 
-// Whether others may write into a folder (POSIX o+w; /tmp is). Never on Windows.
-function othersMayWrite(folder) {
+// Whether a folder is shared: others may write into it and it has the sticky bit, as /tmp and
+// /var/tmp have. Never on Windows. A drive that shows every folder as 0777 (WSL /mnt/c, FAT) has
+// no sticky bit, so a .fnet/ there is read.
+function shared(folder) {
   if (process.platform === 'win32') return false;
   try {
-    return (fs.statSync(folder).mode & 0o002) !== 0;
+    return (fs.statSync(folder).mode & 0o1002) === 0o1002;
   } catch {
     return false;
   }
 }
 
-// A .fnet/ in a folder that others may write into (or that others may write into itself) could
-// have been put there by someone else: it is not read. Only when climbing (no rel).
+// A .fnet/ in a shared folder (/tmp/.fnet/) could have been put there by someone else: it is not
+// read. Only when climbing (no rel).
 function trusted(place) {
-  return !othersMayWrite(path.dirname(place)) && !othersMayWrite(place);
+  return !shared(path.dirname(place));
 }
 
 // The .fnet/ folders to look in, nearest first, each once.
@@ -114,7 +116,7 @@ function placesOf(dir, rel) {
       }
     }
     if (home) places.push(path.join(path.resolve(home), '.fnet'));
-    return [...new Set(places)].filter(trusted);
+    return [...new Set(places)];
   } else {
     const rels = [].concat(rel).map(r => path.normalize(r));
     for (const currentDir of dirs) {
@@ -126,7 +128,10 @@ function placesOf(dir, rel) {
 }
 
 async function processConfig(name, dir, rel, transferEnv, optional, tags) {
-  const places = placesOf(dir, rel);
+  const all = placesOf(dir, rel);
+  const climbing = rel === undefined || rel === null;
+  const places = climbing ? all.filter(trusted) : all;
+  const skipped = climbing ? all.filter(place => !trusted(place) && fs.existsSync(place)) : [];
   const extensions = ['.yml','.yaml','.fnet.yml', '.fnet.yaml', '.fnet'];
 
   for (const place of places) {
@@ -150,6 +155,7 @@ async function processConfig(name, dir, rel, transferEnv, optional, tags) {
   }
 
   if (!optional) {
-    throw new Error(`Unable to find '${name}' in any of the following directories: ${places.join(", ")}`);
+    const notRead = skipped.length ? `; not read, in a folder others may write into: ${skipped.join(", ")}` : '';
+    throw new Error(`Unable to find '${name}' in any of the following directories: ${places.join(", ")}${notRead}`);
   }
 };
