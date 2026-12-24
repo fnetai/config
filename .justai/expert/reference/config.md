@@ -132,7 +132,7 @@ Returns an object (or an array of objects when `name` is an array):
 ## Build, test, and run
 
 ```bash
-# Build ESM and CJS library outputs into .workspace/dist/
+# Build ESM and CJS library outputs into .workspace/bun/dist/
 fnode build
 
 # Run unit tests against the built ESM output
